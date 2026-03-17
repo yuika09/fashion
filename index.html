@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>コーデガチャゲーム</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#ffdce6;
+text-align:center;
+}
+
+h1{
+margin-top:10px;
+}
+
+.screen{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+.container{
+display:flex;
+justify-content:center;
+gap:40px;
+margin-top:20px;
+}
+
+.avatar{
+position:relative;
+width:120px;
+height:220px;
+margin:auto;
+image-rendering:pixelated;
+}
+
+.head{
+position:absolute;
+top:30px;
+left:40px;
+width:40px;
+height:40px;
+background:#f5c6a5;
+}
+
+.hair{
+position:absolute;
+top:20px;
+left:35px;
+width:50px;
+height:35px;
+background:#3b2a20;
+}
+
+.long{
+height:70px;
+}
+
+.body{
+position:absolute;
+top:70px;
+left:35px;
+width:50px;
+height:60px;
+background:#66bb6a;
+}
+
+.legs{
+position:absolute;
+top:130px;
+left:35px;
+width:50px;
+height:60px;
+background:#6d7fa8;
+}
+
+button{
+padding:10px 20px;
+margin-top:10px;
+font-size:16px;
+border:none;
+border-radius:8px;
+background:#ff6fa5;
+color:white;
+cursor:pointer;
+}
+
+select{
+padding:5px;
+margin:5px;
+}
+
+.inventory{
+margin-top:20px;
+}
+
+.item{
+display:inline-block;
+padding:6px 10px;
+margin:5px;
+background:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.N{color:#444;}
+.R{color:#2979ff;}
+.SR{color:#9c27b0;}
+.SSR{color:#ff9800;font-weight:bold;}
+
+.gachaBox{
+margin:20px auto;
+width:200px;
+height:80px;
+background:white;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>👗 コーデガチャゲーム</h1>
+
+<!-- アバター作成 -->
+
+<div id="create" class="screen active">
+
+<h2>アバター作成</h2>
+
+<div class="avatar">
+
+<div id="hair" class="hair"></div>
+<div id="head" class="head"></div>
+<div id="body" class="body"></div>
+<div class="legs"></div>
+
+</div>
+
+<div>
+
+肌色
+<select id="skin">
+<option value="#f5c6a5">ライト</option>
+<option value="#e0a889">ミディアム</option>
+<option value="#c68642">タン</option>
+<option value="#8d5524">ダーク</option>
+</select>
+
+<br>
+
+髪色
+<select id="hairColor">
+<option value="#3b2a20">ブラウン</option>
+<option value="#000">ブラック</option>
+<option value="#d4a017">ブロンド</option>
+<option value="#ff4081">ピンク</option>
+</select>
+
+<br>
+
+髪の長さ
+<select id="hairLength">
+<option value="short">ショート</option>
+<option value="long">ロング</option>
+</select>
+
+<br>
+
+性別
+<select id="gender">
+<option value="neutral">ニュートラル</option>
+<option value="boy">ボーイ</option>
+<option value="girl">ガール</option>
+</select>
+
+<br>
+
+<button onclick="startGame()">ゲーム開始</button>
+
+</div>
+
+</div>
+
+<!-- ゲーム -->
+
+<div id="game" class="screen">
+
+<div class="avatar">
+
+<div id="hair2" class="hair"></div>
+<div id="head2" class="head"></div>
+<div id="body2" class="body"></div>
+<div class="legs"></div>
+
+</div>
+
+<div class="gachaBox" id="result">
+ガチャを回そう
+</div>
+
+<button onclick="gacha()">コーデガチャ</button>
+
+<div class="inventory">
+<h3>アイテム</h3>
+<div id="items"></div>
+</div>
+
+</div>
+
+<script>
+
+let inventory=[]
+
+const clothes=[
+
+{name:"白Tシャツ",rarity:"N",color:"#ffffff",prob:0.4},
+
+{name:"デニムジャケット",rarity:"R",color:"#5c6bc0",prob:0.25},
+
+{name:"オシャレワンピ",rarity:"SR",color:"#ec407a",prob:0.2},
+
+{name:"プリンセスドレス",rarity:"SSR",color:"#ffd54f",prob:0.15}
+
+]
+
+function startGame(){
+
+let skin=document.getElementById("skin").value
+let hairColor=document.getElementById("hairColor").value
+let hairLength=document.getElementById("hairLength").value
+let gender=document.getElementById("gender").value
+
+document.getElementById("create").classList.remove("active")
+document.getElementById("game").classList.add("active")
+
+document.getElementById("head2").style.background=skin
+
+let hair=document.getElementById("hair2")
+
+hair.style.background=hairColor
+
+if(hairLength==="long"){
+hair.classList.add("long")
+}
+
+let body=document.getElementById("body2")
+
+if(gender==="boy") body.style.background="#42a5f5"
+if(gender==="girl") body.style.background="#ff4081"
+
+}
+
+function gacha(){
+
+let r=Math.random()
+let sum=0
+let selected
+
+for(let c of clothes){
+
+sum+=c.prob
+
+if(r<=sum){
+selected=c
+break
+}
+
+}
+
+inventory.push(selected)
+
+document.getElementById("result").innerHTML=
+selected.rarity+"<br>"+selected.name
+
+updateItems()
+
+}
+
+function updateItems(){
+
+const div=document.getElementById("items")
+
+div.innerHTML=""
+
+inventory.forEach(item=>{
+
+let el=document.createElement("div")
+
+el.className="item "+item.rarity
+
+el.innerText=item.name
+
+el.onclick=function(){
+
+document.getElementById("body2").style.background=item.color
+
+}
+
+div.appendChild(el)
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
